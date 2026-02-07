@@ -1,0 +1,41 @@
+﻿@model IEnumerable<SmartTravelSystem.Models.Booking>
+
+@{
+    ViewData["Title"] = "My Bookings";
+}
+
+<h2>My Bookings</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Booking ID</th>
+            <th>Trip</th>
+            <th>Booking Date</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach(var b in Model)
+    {
+        <tr>
+            <td>@b.BookingId</td>
+            <td>@b.Trip?.Code</td>
+            <td>@b.BookingDate.ToString()</td>
+            <td>@b.Status</td>
+            <td>
+                <form asp-action="UpdateStatus" method="post" style="display:inline-block">
+                    <input type="hidden" name="id" value="@b.BookingId" />
+                    <select name="status" class="form-select d-inline w-auto">
+                        <option value="Pending">Pending</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                    <button class="btn btn-sm btn-primary" type="submit">Update</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

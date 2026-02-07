@@ -1,0 +1,19 @@
+﻿using Microsoft.AspNetCore.Mvc;
+
+namespace SmartTravelSystem.Controllers
+{
+    public class TripController : Controller
+    {
+        private readonly ApplicationDbContext _context;
+
+        public TripController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+        public async Task<IActionResult> TripList()
+        {
+            var trips = await _context.Trips.ToListAsync(); // fetch from DB
+            return View(trips);
+        }
+    }
+}

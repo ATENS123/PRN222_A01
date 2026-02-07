@@ -1,0 +1,66 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using SmartTravelSystem.Models;
+
+namespace SmartTravelSystem.Controllers
+{
+    public class BookingController : Controller
+    {
+        private readonly DbtravelCenterContext _context;
+
+        public BookingController(DbtravelCenterContext context)
+        {
+            _context = context;
+        }
+
+        // Show bookings for logged-in customer
+        public async Task<IActionResult> MyBookings()
+        {
+            var customerId = HttpContext.Session.GetInt32("CustomerId");
+            if (customerId == null) return RedirectToAction("Login", "Account");
+
+            var bookings = await _context.Bookings
+                .Include(b => b.Trip)
+                .Where(b => b.CustomerId == customerId)
+                .ToListAsync();
+
+            return View(bookings);
+        }
+
+        // Update status
+        [HttpPost]
+        public async Task<IActionResult> UpdateStatus(int id, string status)
+        {
+            var booking = await _context.Bookings.FindAsync(id);
+            if (booking == null) return NotFound();
+            booking.Status = status;
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(MyBookings));
+        }
+
+        // Create booking
+        public IActionResult Create(int tripId)
+        {
+            var customerId = HttpContext.Session.GetInt32("CustomerId");
+            if (customerId == null) return RedirectToAction("Login", "Account");
+
+            ViewBag.TripId = tripId;
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(Booking booking)
+        {
+            if (ModelState.IsValid)
+            {
+                booking.CustomerId = HttpContext.Session.GetInt32("CustomerId")!.Value;
+                booking.BookingDate = DateOnly.FromDateTime(DateTime.Now);
+                _context.Add(booking);
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(MyBookings));
+            }
+            return View(booking);
+        }
+    }
+}

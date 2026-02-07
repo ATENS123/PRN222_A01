@@ -1,0 +1,25 @@
+@model SmartTravelSystem.Models.Booking
+
+@{
+    ViewData["Title"] = "Create Booking";
+}
+
+<h2>Create Booking</h2>
+
+<div>
+    <h4>Trip: @ViewBag.Trip?.Code - @ViewBag.Trip?.Destination</h4>
+</div>
+
+<form asp-action="Create" method="post">
+    <input type="hidden" name="TripId" value="@ViewBag.TripId" />
+    <div class="mb-3">
+        <label class="form-label">Status</label>
+        <select name="Status" class="form-select">
+            <option>Pending</option>
+            <option>Confirmed</option>
+            <option>Cancelled</option>
+        </select>
+    </div>
+    <button class="btn btn-primary" type="submit">Create</button>
+    <a asp-action="MyBookings" class="btn btn-secondary">Back</a>
+</form>
